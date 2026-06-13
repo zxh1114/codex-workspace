@@ -1,0 +1,18 @@
+{
+  "task_id": "",
+  "task_type": "",
+  "priority": "normal",
+  "executor_preference": [],
+  "model_tier": "low_cost",
+  "source_urls": [],
+  "keywords": [],
+  "input_paths": [],
+  "expected_outputs": [],
+  "risk_level": "R0",
+  "allow_network": true,
+  "allow_browser": true,
+  "allow_login": false,
+  "max_retry": 2,
+  "created_by": "codex",
+  "created_at": ""
+}

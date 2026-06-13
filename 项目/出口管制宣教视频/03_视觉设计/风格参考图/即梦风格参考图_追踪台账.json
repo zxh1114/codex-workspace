@@ -1,0 +1,50 @@
+[
+  {
+    "name": "E1_S1_01_港口电影写实_即梦.png",
+    "submit_id": "",
+    "status": "exists_skipped",
+    "path": "C:\\Users\\Administrator\\Documents\\出口管制宣教视频\\03_视觉设计\\风格参考图\\E1_S1_01_港口电影写实_即梦.png",
+    "model_version": "5.0",
+    "resolution_type": "4k",
+    "updated_at": "2026-06-11T17:33:20"
+  },
+  {
+    "name": "E1_S5_01_纸面法典_即梦.png",
+    "submit_id": "",
+    "status": "exists_skipped",
+    "path": "C:\\Users\\Administrator\\Documents\\出口管制宣教视频\\03_视觉设计\\风格参考图\\E1_S5_01_纸面法典_即梦.png",
+    "model_version": "5.0",
+    "resolution_type": "4k",
+    "updated_at": "2026-06-11T17:33:20"
+  },
+  {
+    "name": "E1_S4_01_数据全息地球_即梦.png",
+    "submit_id": "",
+    "status": "exists_skipped",
+    "path": "C:\\Users\\Administrator\\Documents\\出口管制宣教视频\\03_视觉设计\\风格参考图\\E1_S4_01_数据全息地球_即梦.png",
+    "model_version": "5.0",
+    "resolution_type": "4k",
+    "updated_at": "2026-06-11T17:33:20"
+  },
+  {
+    "name": "E1_S6_01_货物检测HUD_即梦.png",
+    "submit_id": "",
+    "status": "exists_skipped",
+    "path": "C:\\Users\\Administrator\\Documents\\出口管制宣教视频\\03_视觉设计\\风格参考图\\E1_S6_01_货物检测HUD_即梦.png",
+    "model_version": "5.0",
+    "resolution_type": "4k",
+    "updated_at": "2026-06-11T17:33:20"
+  },
+  {
+    "name": "E1_S2_01_工厂写实油画_即梦.png",
+    "submit_id": "f9b5854c-3210-47f5-82bd-2775790d1c75",
+    "status": "success",
+    "path": "C:\\Users\\Administrator\\Documents\\出口管制宣教视频\\03_视觉设计\\风格参考图\\E1_S2_01_工厂写实油画_即梦.png",
+    "model_version": "5.0",
+    "resolution_type": "4k",
+    "width": 5404,
+    "height": 3040,
+    "credit_count": null,
+    "updated_at": "2026-06-11T17:34:16"
+  }
+]

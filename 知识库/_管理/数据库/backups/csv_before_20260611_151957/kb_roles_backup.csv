@@ -1,0 +1,11 @@
+﻿role_id,role_name,description
+role-producer,制片人,项目总负责人，组建班底、把控全局
+role-scriptwriter,编剧,剧本诊断、改写、广播剧文本
+role-visual-designer,视觉设计师,角色/场景/道具设定、生图提示词
+role-storyboard-director,分镜导演,分镜设计、运镜、声音设计
+role-storyboard-artist,故事板画师,故事板生成和排版
+role-jimeng-operator,即梦操作员,AI视频生成执行者
+role-editor,后期剪辑师,视频合成、配音、字幕
+role-media-operator,新媒体运营,发布到各平台、数据分析
+role-kb-admin,知识库管理员,知识库维护和优化
+role-tech-expert,计算机大神,技术实现和工具维护

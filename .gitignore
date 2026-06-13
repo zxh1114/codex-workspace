@@ -1,0 +1,55 @@
+# 临时文件
+tmp_*
+*.tmp
+*.temp
+*.log
+
+# Codex/会话/运行缓存
+.codex/
+.libtv/
+tmp_session.jsonl
+tmp_login.txt
+tmp_login_err.txt
+
+# 系统与编辑器缓存
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+!.vscode/tasks.json
+
+# Python/Node/构建缓存
+__pycache__/
+*.pyc
+node_modules/
+dist/
+build/
+.cache/
+
+# 大型渲染输出与中间产物
+*.mp4
+*.mov
+*.avi
+*.mkv
+*.webm
+*.wav
+*.mp3
+*.zip
+*.7z
+*.rar
+
+# 敏感信息
+*.key
+*.pem
+*.env
+.env*
+*.token
+*.secret
+*.cookie
+*.session
+*.session.json
+*.session.jsonl
+secrets/
+credentials/

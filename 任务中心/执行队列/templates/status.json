@@ -1,0 +1,12 @@
+{
+  "task_id": "",
+  "state": "queued",
+  "executor": "",
+  "started_at": "",
+  "updated_at": "",
+  "progress": 0,
+  "current_step": "",
+  "retry_count": 0,
+  "last_error": "",
+  "result_summary": ""
+}

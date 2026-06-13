@@ -1,0 +1,480 @@
+下面是可直接复制存档的阶段性报告。依据包括：CLI 报错与帮助信息、`doctor` 诊断结果、官方 AppX 安装结果、`.codex` 历史文件扫描结果，以及你上传的 PowerShell 输出记录。   
+
+# Codex Desktop / CLI 故障排查阶段报告
+
+## 一、当前结论
+
+本次 Codex 故障不是单一网络问题，而是多个问题叠加造成的：
+
+1. 旧的第三方壳程序 **Codex++** 与官方 **OpenAI Codex Desktop** 混淆。
+2. `~\.codex\config.toml` 中存在不兼容配置：`sandbox_mode = "elevated"`。
+3. `~\.codex\rules\default.rules` 文件开头存在 BOM 隐藏字符，导致 rules 解析失败。
+4. 官方 Codex Desktop 一开始并未真正安装成功，开始菜单里只有 `Codex++`。
+5. 网络层仍存在 WebSocket 超时问题，但 HTTPS fallback 可用，因此不影响基本使用。
+6. 旧会话数据并非完全丢失，而是大部分属于旧的 `custom / Codex++ / VS Code / subagent` 来源，官方 Desktop 不一定会显示。
+
+目前状态：**官方 Codex CLI 已恢复可用，官方 OpenAI Codex Desktop 已安装成功，Codex++ 可考虑卸载或删除。**
+
+---
+
+## 二、故障现象回顾
+
+最初出现的问题包括：
+
+1. Codex Desktop 无法正常回复。
+2. 报错包含：
+
+```text
+stream disconnected before completion: error sending request for url (http://127.0.0.1:57321/v1/responses)
+```
+
+3. `57321` 端口没有监听，说明本地后端没有正常启动。
+4. Codex 设置界面提示：
+
+```text
+Codex 依赖项可能需要修复
+无法重新安装 Codex 依赖项
+```
+
+5. Microsoft Store 曾出现下载/安装异常提示。
+6. 旧会话在新打开的官方 Codex Desktop 中不显示。
+
+---
+
+## 三、已确认的环境状态
+
+### 1. 操作系统
+
+```text
+Windows 10 Enterprise
+版本：10.0.19045
+语言：zh-CN
+```
+
+### 2. Codex CLI
+
+CLI 路径：
+
+```text
+C:\Users\Administrator\AppData\Local\OpenAI\Codex\bin\07133f975a59dbd9\codex.exe
+```
+
+版本：
+
+```text
+codex-cli 0.138.0-alpha.7
+```
+
+当前状态：
+
+```text
+CLI 可启动
+CLI 可回复 hello
+doctor 检查无 fail
+```
+
+### 3. 官方 Codex Desktop
+
+官方 AppX 已安装成功：
+
+```text
+Name              : OpenAI.Codex
+PackageFamilyName : OpenAI.Codex_2p2nqsd0c76g0
+InstallLocation   : C:\Program Files\WindowsApps\OpenAI.Codex_26.608.1337.0_x64__2p2nqsd0c76g0
+Status            : Ok
+```
+
+官方 Desktop 进程已能启动，路径为：
+
+```text
+C:\Program Files\WindowsApps\OpenAI.Codex_26.608.1337.0_x64__2p2nqsd0c76g0\app\Codex.exe
+```
+
+### 4. Codex++
+
+之前开始菜单中的 Codex 实际指向：
+
+```text
+D:\软件\Codex++\codex-plus-plus.exe
+```
+
+这不是官方 OpenAI Codex Desktop，而是第三方壳程序。该程序容易造成入口混淆，建议在确认官方 Codex 稳定后卸载或删除。
+
+---
+
+## 四、关键问题与处理结果
+
+### 问题 1：config.toml 配置错误
+
+之前 CLI 执行：
+
+```powershell
+codex.exe "hello"
+```
+
+时报错：
+
+```text
+Error loading config.toml: unknown variant `elevated`, expected one of `read-only`, `workspace-write`, `danger-full-access`
+in `sandbox_mode`
+```
+
+原因：
+
+```text
+顶层 sandbox_mode 不支持 elevated。
+当前 CLI 支持的值是 read-only、workspace-write、danger-full-access。
+```
+
+处理：
+
+将：
+
+```toml
+sandbox_mode = "elevated"
+```
+
+改为：
+
+```toml
+sandbox_mode = "workspace-write"
+```
+
+处理结果：
+
+```text
+config.toml 已能正常加载。
+CLI 不再因 sandbox_mode 报错。
+```
+
+---
+
+### 问题 2：default.rules 文件解析失败
+
+修复 config 后，CLI 又出现：
+
+```text
+Error loading rules:
+C:\Users\Administrator\.codex\rules\default.rules:1:
+starlark error: Parse error: invalid input `﻿`
+```
+
+原因：
+
+```text
+default.rules 第一行存在 BOM 隐藏字符。
+Codex 的 rules 解析器较严格，无法读取该文件。
+```
+
+处理：
+
+临时禁用或重命名：
+
+```text
+C:\Users\Administrator\.codex\rules\default.rules
+```
+
+处理结果：
+
+```text
+rules 错误不再阻塞 CLI 启动。
+```
+
+---
+
+### 问题 3：启动的是 Codex++，不是官方 Codex Desktop
+
+检查开始菜单时发现：
+
+```text
+Name    AppID
+----    -----
+Codex++ D:\软件\Codex++\codex-plus-plus.exe
+```
+
+说明当时系统里可启动的“Codex”实际是 Codex++，不是官方 OpenAI Codex Desktop。
+
+处理：
+
+通过 Microsoft Store / winget 安装官方 Codex：
+
+```powershell
+winget install Codex -s msstore
+```
+
+安装后确认：
+
+```text
+OpenAI.Codex 已安装
+Status: Ok
+```
+
+处理结果：
+
+```text
+官方 Codex Desktop 已安装成功。
+```
+
+---
+
+### 问题 4：WebSocket 超时
+
+`codex doctor` 仍提示：
+
+```text
+Responses WebSocket timed out
+HTTPS fallback may still work
+```
+
+同时显示：
+
+```text
+active provider endpoints are reachable over HTTP
+ChatGPT base URL reachable
+```
+
+判断：
+
+```text
+WebSocket 连接可能被代理、VPN、防火墙或网络策略影响。
+但 HTTPS fallback 可以使用，因此当前不是致命问题。
+```
+
+当前建议：
+
+```text
+先保持现状，不再优先排查 WebSocket。
+如果后续出现明显卡顿或频繁中断，再单独处理代理/VPN/防火墙。
+```
+
+---
+
+### 问题 5：旧会话不显示
+
+官方 Desktop 安装后，旧对话没有显示。
+
+排查发现：
+
+`.codex` 中仍有大量本地数据：
+
+```text
+C:\Users\Administrator\.codex\logs_2.sqlite
+C:\Users\Administrator\.codex\state_5.sqlite
+C:\Users\Administrator\.codex\sessions\...
+```
+
+其中：
+
+```text
+logs_2.sqlite 约 505MB
+sessions 目录下存在多个 rollout 文件
+doctor 曾检测到 48 个 active rollouts
+其中 custom=47，openai=1
+```
+
+判断：
+
+```text
+旧会话并非完全丢失。
+但大部分旧记录属于 custom / Codex++ / VS Code / subagent 来源。
+官方 Codex Desktop 不一定会自动显示这些旧会话。
+```
+
+用户已确认：
+
+```text
+重要数据已经建立知识库。
+旧会话不再继续追查。
+```
+
+---
+
+## 五、已完成的备份
+
+已对本地历史与运行数据做过备份：
+
+```text
+C:\Users\Administrator\Desktop\CodexHistoryBackup-20260611-132654
+```
+
+备份内容包括：
+
+```text
+C:\Users\Administrator\.codex
+C:\Users\Administrator\AppData\Local\OpenAI\Codex
+D:\软件\Codex++
+```
+
+备份统计：
+
+```text
+目录：505
+文件：2022
+总大小：约 493.91 MB
+失败：0
+```
+
+建议：
+
+```text
+该备份至少保留 7 天。
+确认官方 Codex 稳定后，再决定是否删除。
+```
+
+---
+
+## 六、当前推荐使用方式
+
+### 官方 Codex Desktop 启动方式
+
+使用官方 AppID 启动：
+
+```powershell
+Start-Process "explorer.exe" "shell:AppsFolder\OpenAI.Codex_2p2nqsd0c76g0!App"
+```
+
+不要再启动：
+
+```text
+D:\软件\Codex++\codex-plus-plus.exe
+```
+
+---
+
+### CLI 使用方式
+
+不要在：
+
+```text
+C:\WINDOWS\system32
+```
+
+里启动 Codex。
+
+应进入具体项目目录后启动：
+
+```powershell
+cd "你的项目路径"
+& "$env:LOCALAPPDATA\OpenAI\Codex\bin\07133f975a59dbd9\codex.exe"
+```
+
+示例：
+
+```powershell
+cd "D:\Projects\my-project"
+& "$env:LOCALAPPDATA\OpenAI\Codex\bin\07133f975a59dbd9\codex.exe"
+```
+
+---
+
+## 七、后续建议
+
+### 1. 删除或卸载 Codex++
+
+在确认官方 Codex Desktop 稳定后，可以处理：
+
+```text
+D:\软件\Codex++
+```
+
+建议先重命名：
+
+```powershell
+Rename-Item "D:\软件\Codex++" "Codex++.bak"
+```
+
+稳定几天后再删除：
+
+```powershell
+Remove-Item "D:\软件\Codex++.bak" -Recurse -Force
+```
+
+### 2. 暂时不要删除 `.codex`
+
+不要删除：
+
+```text
+C:\Users\Administrator\.codex
+```
+
+原因：
+
+```text
+里面仍包含认证、配置、缓存、历史数据库、会话文件。
+```
+
+### 3. 保持当前 config.toml 简洁
+
+当前建议保持：
+
+```toml
+sandbox_mode = "workspace-write"
+```
+
+暂时不要恢复：
+
+```toml
+model_provider = "custom"
+sandbox_mode = "elevated"
+```
+
+### 4. 暂时忽略 skills 警告
+
+CLI 中仍提示 4 个本地 skill 文件格式不合规：
+
+```text
+人才库
+子代理调度
+知识库优化
+视频中心知识库
+```
+
+这些错误是：
+
+```text
+missing YAML frontmatter delimited by ---
+```
+
+判断：
+
+```text
+不影响 Codex 主功能。
+后续如需使用这些 skill，再单独修 SKILL.md 文件格式。
+```
+
+---
+
+## 八、最终状态判断
+
+目前可以认为：
+
+```text
+官方 Codex CLI：已恢复，可用
+官方 Codex Desktop：已安装成功，可启动
+旧 Codex++：可删除，但建议先保留备份
+旧会话：本地文件仍存在，但官方 Desktop 不一定显示
+网络：WebSocket 有警告，HTTPS fallback 可用
+配置：核心错误已修复
+依赖：官方 runtimes 已重新部署
+```
+
+最终结论：
+
+本次故障的核心不是单纯 VPN 或网络问题，而是：
+
+```text
+第三方 Codex++ 混淆入口
++
+官方 Desktop 未正确安装
++
+config.toml 非法 sandbox_mode
++
+default.rules 文件 BOM 解析错误
++
+WebSocket 网络降级
+```
+
+当前已修复到可用状态。后续重点是保持官方 Codex 入口统一、不要再混用 Codex++，并从真实项目目录启动 CLI 或 Desktop。
+
+需要给别人看时，可以只发“当前结论”和“最终状态判断”两段；需要自己留档时，建议保存完整版本。
+
